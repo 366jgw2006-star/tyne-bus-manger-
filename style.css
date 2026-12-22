@@ -1,0 +1,178 @@
+body { margin: 0; font-family: sans-serif; }
+#map { position: absolute; inset: 0; }
+
+/* Title Screen */
+.title-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  display: flex; align-items: center; justify-content: center; color: #fff;
+}
+.title-card {
+  background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+  padding: 28px; width: 520px; max-width: 92vw; text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+.title-badge {
+  display: inline-block; background: #2563eb; color: #fff;
+  font-size: 10.5px; font-weight: bold; padding: 4px 10px;
+  border-radius: 20px; letter-spacing: 1px; margin-bottom: 8px;
+}
+.title-card h1 { margin: 4px 0 8px; font-size: 28px; }
+.title-card p { color: #94a3b8; font-size: 13.5px; margin-bottom: 20px; }
+.mode-grid { display: flex; flex-direction: column; gap: 10px; }
+.mode-btn {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 14px 16px; border-radius: 8px; border: 1px solid #475569;
+  background: #0f172a; color: #fff; cursor: pointer; text-align: left;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.mode-btn:hover:not(:disabled) { border-color: #38bdf8; transform: translateY(-1px); }
+.mode-btn strong { font-size: 15px; margin-bottom: 3px; }
+.mode-btn span { font-size: 12px; color: #94a3b8; font-weight: normal; }
+.mode-btn.career strong { color: #fbbf24; }
+.mode-btn.sandbox strong { color: #34d399; }
+.mode-btn.multi { opacity: 0.48; cursor: not-allowed; }
+
+/* Left Sidebar */
+#menu {
+  position: absolute; top: 12px; left: 12px; z-index: 10;
+  background: #fff; padding: 14px; border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.25); width: 345px;
+  max-height: 90vh; overflow-y: auto;
+}
+.row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.gap { gap: 5px; }
+.mode-pill {
+  font-size: 10px; font-weight: bold; background: #e0e7ff;
+  color: #3730a3; padding: 2px 6px; border-radius: 4px; margin-left: 4px;
+}
+#moneyBox {
+  font-weight: bold; color: #16a34a; background: #f0fdf4;
+  padding: 4px 8px; border-radius: 5px; border: 1px solid #bbf7d0;
+}
+#status {
+  font-size: 12px; color: #374151; margin-bottom: 8px;
+  background: #f3f4f6; padding: 6px 8px; border-radius: 4px;
+}
+.box {
+  background: #f9fafb; border: 1px solid #e5e7eb;
+  padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 12px;
+}
+input[type="range"] { width: 100%; margin-top: 4px; }
+select {
+  padding: 4px 6px; border-radius: 4px; border: 1px solid #d1d5db;
+  font-size: 11px; background: #fff; max-width: 215px;
+}
+button {
+  flex: 1; padding: 7px; cursor: pointer; border: none;
+  border-radius: 5px; font-weight: bold; font-size: 11.5px; color: #fff;
+}
+#newBtn { background: #2563eb; }
+#undoBtn { background: #d97706; display: none; }
+#finBtn { background: #16a34a; display: none; }
+.b-depot { background: #0f172a; padding: 5px 8px; font-size: 11px; flex: none; }
+.b-nav { background: #059669; padding: 8px; font-size: 11.5px; }
+.b-nav.stats { background: #4f46e5; }
+.b-heat { background: #475569; padding: 6px; font-size: 11px; }
+.b-heat.active { background: #dc2626; }
+.b-poi { background: #475569; padding: 6px; font-size: 11px; }
+.b-poi.active { background: #0284c7; }
+.b-lease { background: #7c3aed; padding: 6px; font-size: 11px; }
+.b-lease-out { background: #0d9488; padding: 4px 7px; font-size: 10.5px; flex: none; }
+.r-item {
+  padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px;
+  margin-bottom: 6px; font-size: 12px; background: #f9fafb;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.b-del { background: #dc2626; padding: 4px 8px; font-size: 11px; flex: none; }
+.b-focus { background: #4b5563; flex: none; padding: 4px 8px; font-size: 11px; }
+.b-buy { background: #059669; padding: 6px; font-size: 11.5px; }
+
+/* Map Badges, Depots & POIs */
+.badge {
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: bold; font-size: 10px;
+  border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 5px rgba(0,0,0,.7);
+}
+.depot-pin {
+  background: #0f172a; color: #fbbf24; font-weight: bold; font-size: 11px;
+  padding: 4px 8px; border-radius: 6px; border: 2px solid #fbbf24;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+.rival-depot {
+  color: #fff; font-weight: bold; font-size: 11px;
+  padding: 5px 8px; border-radius: 6px; border: 2px solid #fff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.65); cursor: pointer;
+}
+.poi-pin {
+  background: #0284c7; color: #fff; font-weight: bold; font-size: 10px;
+  padding: 2px 6px; border-radius: 10px; border: 1.5px solid #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.45); pointer-events: none;
+}
+
+/* Digital Clock + Speed Controls */
+#topClock {
+  position: absolute; top: 12px; right: 12px; z-index: 10;
+  background: #111827; color: #38bdf8;
+  padding: 10px 14px; border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  font-family: 'Courier New', Courier, monospace;
+  text-align: center; border: 2px solid #374151;
+}
+#clockTime { font-size: 24px; font-weight: bold; letter-spacing: 2px; line-height: 1.1; }
+#clockPeriod { font-size: 11px; font-weight: bold; color: #fbbf24; margin: 3px 0 6px; font-family: sans-serif; }
+.speed-bar { display: flex; gap: 4px; }
+.spd-btn { background: #374151; color: #e5e7eb; padding: 4px 7px; font-size: 11px; border-radius: 4px; }
+.spd-btn.active { background: #2563eb; color: #fff; }
+.night-mode #topClock { border-color: #6366f1; }
+.night-mode #clockTime { color: #a5b4fc; }
+.night-mode #clockPeriod { color: #818cf8; }
+.night-mode canvas { filter: brightness(0.65) contrast(1.1); transition: filter 1.5s; }
+
+/* Modals, Manufacturer Tabs & Stats Table */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-card {
+  background: #fff; width: 720px; max-width: 95vw; max-height: 86vh;
+  border-radius: 10px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.tab-bar, .mfg-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.tab-btn { background: #e5e7eb; color: #374151; padding: 8px; font-size: 12px; }
+.tab-btn.active { background: #2563eb; color: #fff; }
+.mfg-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 7px; font-size: 12px; }
+.mfg-btn.active { background: #0f172a; color: #fbbf24; border-color: #0f172a; }
+.tab-panel { overflow-y: auto; max-height: 62vh; padding-right: 4px; }
+.filter-bar { display: flex; gap: 5px; align-items: center; margin-bottom: 10px; font-size: 12px; flex-wrap: wrap; }
+.cat-btn { background: #f3f4f6; color: #374151; padding: 4px 8px; font-size: 11px; flex: none; border: 1px solid #d1d5db; }
+.cat-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+.dealer-grid, .fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 8px; font-size: 12px; }
+.card-box {
+  border: 1px solid #e5e7eb; border-radius: 7px; padding: 10px;
+  background: #f9fafb; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+}
+.plate-badge {
+  font-family: 'Courier New', monospace; font-weight: bold; font-size: 11px;
+  background: #facc15; color: #111827; padding: 1px 5px;
+  border-radius: 3px; border: 1px solid #854d0e;
+}
+.st-badge { font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+.st-active { background: #dcfce7; color: #15803d; }
+.st-parked { background: #f3f4f6; color: #6b7280; }
+.st-nis { background: #fef3c7; color: #b45309; }
+.tag-used { background: #fef3c7; color: #92400e; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 3px; }
+.tag-leased { background: #ede9fe; color: #5b21b6; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 3px; }
+.tag-rented-out { background: #ccfbf1; color: #115e59; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 3px; }
+
+.stats-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+.stats-table th, .stats-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; }
+.stats-table th { background: #f3f4f6; color: #374151; }
+.mode-btn.multi-active strong { color: #38bdf8; }
+.pvp-depot {
+  background: #7c3aed; color: #fff; font-weight: bold; font-size: 11px;
+  padding: 5px 8px; border-radius: 6px; border: 2px solid #fff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.65);
+}
