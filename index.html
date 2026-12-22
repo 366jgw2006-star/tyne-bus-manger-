@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tyne Bus Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="titleScreen" class="title-overlay">
+    <div class="title-card">
+      <div class="title-badge">TYNE & WEAR TRANSIT SIMULATOR</div>
+      <h1>🚌 Tyne Bus Manager</h1>
+      <p>Build your bus empire across Hebburn, Jarrow & Tyneside on real OpenStreetMap roads.</p>
+      <div class="mode-grid">
+        <button id="startCareerBtn" class="mode-btn career">
+          <strong>🏆 Career Mode</strong>
+          <span>Start with £50,000 • Take over rival companies, lease fleets & dominate Tyneside</span>
+        </button>
+        <button id="startSandboxBtn" class="mode-btn sandbox">
+          <strong>🛠️ Sandbox Mode</strong>
+          <span>Unlimited Money (∞) • Build freely & test rival networks</span>
+        </button>
+                <button id="startMultiBtn" class="mode-btn multi-active-(beta)">
+          <strong>🌐 Multiplayer PvP (Online Co-op / VS)</strong>
+          <span>Host a Room Code or join a friend's live session on Tyneside</span>
+        </button>
+
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu" style="display:none;">
+    <div class="row">
+      <div><strong>Tyne Bus Manager</strong> <span id="modeTag" class="mode-pill">CAREER</span></div>
+      <div id="moneyBox">£50,000</div>
+    </div>
+    <div id="status">Loading map, bus stops & stations...</div>
+
+    <div class="box">
+      <div class="row">
+        <span>Ticket Price: £<b id="fareVal">2.50</b></span>
+        <b id="demandLbl" style="color:#16a34a">High Demand</b>
+      </div>
+      <input type="range" id="fareSlider" min="1" max="6" step="0.5" value="2.5" />
+    </div>
+
+    <div class="box">
+      <div class="row" style="margin-bottom:6px;">
+        <span id="depotStatus"><strong>Depot:</strong> Not Built</span>
+        <button id="depotBtn" class="b-depot">🏢 Build Depot (£10k)</button>
+      </div>
+      <div class="row gap" style="margin-bottom:5px;">
+        <button id="openFleetBtn" class="b-nav">🚌 Fleet & Market (<span id="ownedBadge">0</span>)</button>
+        <button id="openStatsBtn" class="b-nav stats">📊 Route Stats</button>
+      </div>
+      <div class="row gap" style="margin-bottom:0;">
+        <button id="toggleHeatBtn" class="b-heat">🔥 Heatmap: OFF</button>
+        <button id="togglePoiBtn" class="b-poi active">🚉 POIs: ON</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="row" style="margin-bottom:4px;">
+        <label for="routeType"><strong>Service:</strong></label>
+        <select id="routeType">
+          <option value="local">Local (All Stops)</option>
+          <option value="express">Express (2x Speed • Pinned)</option>
+          <option value="night">Night Bus (22:00–06:00 • 2x Fare)</option>
+        </select>
+      </div>
+      <div class="row" style="margin-bottom:4px;">
+        <label for="routeShape"><strong>Layout:</strong></label>
+        <select id="routeShape">
+          <option value="p2p">Point-to-Point (Back & Forth)</option>
+          <option value="circular">Circular (Continuous Loop)</option>
+        </select>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <label for="routeHeadway"><strong>Schedule:</strong></label>
+        <select id="routeHeadway">
+          <option value="15">Every 15 mins</option>
+          <option value="30" selected>Every 30 mins</option>
+          <option value="45">Every 45 mins</option>
+          <option value="60">Every 60 mins</option>
+        </select>
+      </div>
+      <div class="row gap" style="margin-bottom:0;">
+        <button id="newBtn">+ New Route (£2k)</button>
+        <button id="undoBtn">↩ Undo Stop</button>
+        <button id="finBtn">✓ Launch</button>
+      </div>
+    </div>
+
+    <div id="rList"></div>
+  </div>
+
+  <div id="topClock" style="display:none;">
+    <div id="clockTime">08:00</div>
+    <div id="clockPeriod">DAY SHIFT ☀️</div>
+    <div class="speed-bar">
+      <button class="spd-btn" data-spd="0">⏸</button>
+      <button class="spd-btn active" data-spd="1">1x</button>
+      <button class="spd-btn" data-spd="2">2x</button>
+      <button class="spd-btn" data-spd="4">4x</button>
+    </div>
+  </div>
+
+  <div id="fleetModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <div class="row" style="border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:10px;">
+        <strong style="font-size:16px;">🚌 Fleet Management, Used Market & Leasing</strong>
+        <button id="closeFleetBtn" class="b-del">Close ✕</button>
+      </div>
+
+      <div class="tab-bar">
+        <button id="tabOwnedBtn" class="tab-btn active">My Fleet (<span id="ownedCountTab">0</span>)</button>
+        <button id="tabBuyBtn" class="tab-btn">New & Lease (Mfg)</button>
+        <button id="tabUsedBtn" class="tab-btn">Used Market</button>
+        <button id="tabRivalLeaseBtn" class="tab-btn">Rival Leases</button>
+      </div>
+
+      <div id="tabOwnedPanel" class="tab-panel">
+        <div id="ownedFleetGrid" class="fleet-grid"></div>
+      </div>
+
+      <div id="tabBuyPanel" class="tab-panel" style="display:none;">
+        <div class="mfg-bar">
+          <button class="mfg-btn active" data-mfg="Mercedes-Benz">Mercedes-Benz</button>
+          <button class="mfg-btn" data-mfg="Wrightbus">Wrightbus</button>
+          <button class="mfg-btn" data-mfg="Scania">Scania</button>
+          <button class="mfg-btn" data-mfg="Volvo">Volvo</button>
+        </div>
+        <div class="filter-bar">
+          <span>Sub-Category:</span>
+          <button class="cat-btn active" data-cat="all">All Sizes</button>
+          <button class="cat-btn" data-cat="mini">Minibus (16)</button>
+          <button class="cat-btn" data-cat="small">Small (22)</button>
+          <button class="cat-btn" data-cat="medium">Medium (40)</button>
+          <button class="cat-btn" data-cat="dd">Double-Decker (80)</button>
+        </div>
+        <div id="dealerGrid" class="dealer-grid"></div>
+      </div>
+
+      <div id="tabUsedPanel" class="tab-panel" style="display:none;">
+        <p style="font-size:12px;color:#4b5563;margin-top:0;">Pre-owned buses at 45–55% off retail price, with higher maintenance & fuel running costs.</p>
+        <div id="usedGrid" class="dealer-grid"></div>
+      </div>
+
+      <div id="tabRivalLeasePanel" class="tab-panel" style="display:none;">
+        <p style="font-size:12px;color:#4b5563;margin-top:0;">Lease spare buses directly from active competitors for an agreed daily rental fee.</p>
+        <div id="rivalLeaseGrid" class="dealer-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statsModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <div class="row" style="border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:10px;">
+        <strong style="font-size:16px;">📊 Route Performance & Profit Statistics</strong>
+        <button id="closeStatsBtn" class="b-del">Close ✕</button>
+      </div>
+      <div class="tab-panel">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Type</th>
+              <th>Buses</th>
+              <th>Passengers</th>
+              <th>Revenue</th>
+              <th>Run Costs</th>
+              <th>Net Profit</th>
+            </tr>
+          </thead>
+          <tbody id="statsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="rivalModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card" style="width:460px;">
+      <div class="row" style="border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:10px;">
+        <strong id="rivalModalTitle" style="font-size:16px;">Competitor Info</strong>
+        <button id="closeRivalBtn" class="b-del">Close ✕</button>
+      </div>
+      <div id="rivalModalBody" style="font-size:13px; line-height:1.5;"></div>
+    </div>
+  </div>
+  <!-- Modal 4: Multiplayer PvP Room Lobby -->
+  <div id="multiModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card" style="width:440px;">
+      <div class="row" style="border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:10px;">
+        <strong style="font-size:16px;">🌐 Multiplayer PvP Lobby</strong>
+        <button id="closeMultiBtn" class="b-del">Close ✕</button>
+      </div>
+      <div style="font-size:13px; line-height:1.5;">
+        <p style="margin-top:0;color:#4b5563;">Play head-to-head on Tyneside! Share your Room Code with a friend, or enter theirs to connect live.</p>
+        <div class="box">
+          <strong>Option 1: Host a New Match</strong>
+          <div class="row gap" style="margin-top:6px;margin-bottom:0;">
+            <button id="hostRoomBtn" class="b-buy">Create Room Code</button>
+            <span id="myRoomCode" class="plate-badge" style="font-size:14px;padding:4px 8px;">---</span>
+          </div>
+        </div>
+        <div class="box" style="margin-bottom:0;">
+          <strong>Option 2: Join Friend's Match</strong>
+          <div class="row gap" style="margin-top:6px;margin-bottom:0;">
+            <input type="text" id="joinCodeInput" placeholder="Enter 5-letter code..." style="flex:1;padding:6px;border:1px solid #d1d5db;border-radius:4px;text-transform:uppercase;" />
+            <button id="joinRoomBtn" class="b-lease">Join Match</button>
+          </div>
+        </div>
+        <div id="multiStatus" style="margin-top:8px;font-size:12px;font-weight:bold;color:#2563eb;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="map"></div>
+  <script src="game.js"></script>
+</body>
+</html>
